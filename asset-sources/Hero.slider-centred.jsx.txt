@@ -1,0 +1,266 @@
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { gsap } from 'gsap'
+import Button, { WhatsAppIcon } from '../components/ui/Button'
+import { useInView } from '../hooks/useInView'
+import { whatsappLink } from '../lib/contact'
+import { company, subsidy } from '../data/site'
+
+/*
+ * Hero: full-screen slider, three slides that fade through dark every 5 seconds,
+ * each with its own background, a centred title, one line and a button.
+ * Arrows and dots on desktop; swipe and dots on phones. Autoplay pauses on
+ * hover or keyboard focus, while the hero is off screen, and for
+ * reduced-motion visitors (who also get the still poster instead of video).
+ * The previous single-video hero is kept in HeroVideo.jsx.
+ */
+const INTERVAL = 5000
+
+const SLIDES = [
+  {
+    key: 'brand',
+    // square aerial render (1024px): on wide screens it is framed on the panels and upper floors
+    image: { desktop: '/media/photos/home-aerial-golden.webp', phone: '/media/photos/home-aerial-golden.webp' },
+    focus: 'center 45%',
+    alt: 'Aerial view of a two-storey home with rooftop solar panels at golden hour',
+    badge: true,
+    title: ['Energy That', 'Moves You.'],
+    text: company.tagline,
+    cta: { label: 'Get Free Consultation', href: whatsappLink(), whatsapp: true },
+    secondary: { label: 'Explore Solar', href: '#residential' },
+  },
+  {
+    key: 'home',
+    image: { desktop: '/media/photos/home-aerial-golden.webp', phone: '/media/photos/home-aerial-golden.webp' },
+    focus: 'center 45%',
+    alt: 'Aerial view of a two-storey home with rooftop solar panels at golden hour',
+    title: ['Rooftop Solar', 'For Your Home'],
+    text: `Get up to ${subsidy.max} under PM Surya Ghar. We handle the application, from site survey to subsidy credit.`,
+    cta: { label: 'Check Your Subsidy', href: '#subsidy' },
+    secondary: { label: 'Calculate Savings', href: '#calculator' },
+  },
+  {
+    key: 'business',
+    video: {
+      desktop: { src: '/media/hero/hero-desktop.mp4', poster: '/media/hero/hero-poster.jpg' },
+      phone: { src: '/media/hero/hero-phone.mp4', poster: '/media/hero/hero-poster-phone.jpg' },
+    },
+    alt: 'Aerial view of a large commercial rooftop solar array',
+    title: ['Commercial &', 'Industrial Solar'],
+    text: 'Systems from 10 kW to 1 MW+ for offices, schools, hospitals and factories.',
+    cta: { label: 'Explore Solutions', href: '#residential' },
+    secondary: { label: 'Talk to an Expert', href: whatsappLink(), whatsapp: true },
+  },
+]
+
+export default function Hero({ tier, reduced }) {
+  const section = useRef(null)
+  const visible = useInView(section, { rootMargin: '0px' })
+  const still = reduced || tier === 'fallback'
+  const [phone] = useState(() => typeof window !== 'undefined' && window.matchMedia('(max-width: 767px)').matches)
+  const [active, setActive] = useState(0)
+  const [hold, setHold] = useState(false) // hover / focus pause
+  const touch = useRef(null)
+  const paused = reduced || hold || !visible
+
+  const go = useCallback((i) => setActive((i + SLIDES.length) % SLIDES.length), [])
+  const next = useCallback(() => setActive((a) => (a + 1) % SLIDES.length), [])
+  const prev = useCallback(() => setActive((a) => (a - 1 + SLIDES.length) % SLIDES.length), [])
+
+  // autoplay
+  useEffect(() => {
+    if (paused) return
+    const t = setTimeout(next, INTERVAL)
+    return () => clearTimeout(t)
+  }, [active, paused, next])
+
+  // text entrance for the slide that just became active
+  useLayoutEffect(() => {
+    if (reduced || !section.current) return
+    const ctx = gsap.context(() => {
+      gsap.fromTo(
+        `[data-slide="${active}"] .slide-anim`,
+        { y: 34, autoAlpha: 0 },
+        { y: 0, autoAlpha: 1, duration: 1.1, ease: 'expo.out', stagger: 0.09, delay: 0.7, overwrite: true },
+      )
+    }, section)
+    return () => ctx.revert()
+  }, [active, reduced])
+
+  const onKey = (e) => {
+    if (e.key === 'ArrowRight') next()
+    if (e.key === 'ArrowLeft') prev()
+  }
+  const onTouchStart = (e) => (touch.current = e.touches[0].clientX)
+  const onTouchEnd = (e) => {
+    if (touch.current == null) return
+    const dx = e.changedTouches[0].clientX - touch.current
+    if (Math.abs(dx) > 50) (dx < 0 ? next : prev)()
+    touch.current = null
+  }
+
+  return (
+    <section
+      id="top"
+      ref={section}
+      className="on-dark relative h-[100svh] min-h-[36rem] overflow-clip bg-neutral-950"
+      aria-roledescription="carousel"
+      aria-label="Introduction"
+      onMouseEnter={() => setHold(true)}
+      onMouseLeave={() => setHold(false)}
+      onFocus={(e) => e.target.matches(':focus-visible') && setHold(true)}
+      onBlur={(e) => !e.currentTarget.contains(e.relatedTarget) && setHold(false)}
+      onKeyDown={onKey}
+      onTouchStart={onTouchStart}
+      onTouchEnd={onTouchEnd}
+    >
+      {SLIDES.map((s, i) => (
+        <Slide key={s.key} slide={s} index={i} active={i === active} phone={phone} still={still} playing={visible} />
+      ))}
+
+      {/* arrows (desktop) */}
+      <button
+        type="button"
+        onClick={prev}
+        aria-label="Previous slide"
+        className="absolute top-1/2 left-[clamp(1rem,2.5vw,2.5rem)] z-20 hidden size-12 -translate-y-1/2 place-items-center rounded-full bg-white/10 text-white ring-1 ring-white/30 backdrop-blur-md transition-colors hover:bg-sun-400 hover:text-solar-950 hover:ring-sun-400 md:grid lg:mt-[57px]"
+      >
+        <Chevron dir="left" />
+      </button>
+      <button
+        type="button"
+        onClick={next}
+        aria-label="Next slide"
+        className="absolute top-1/2 right-[clamp(1rem,2.5vw,2.5rem)] z-20 hidden size-12 -translate-y-1/2 place-items-center rounded-full bg-white/10 text-white ring-1 ring-white/30 backdrop-blur-md transition-colors hover:bg-sun-400 hover:text-solar-950 hover:ring-sun-400 md:grid lg:mt-[57px]"
+      >
+        <Chevron dir="right" />
+      </button>
+
+      {/* dots with a progress fill on the active one */}
+      <div className="absolute inset-x-0 bottom-[clamp(1.75rem,5vh,2.75rem)] z-20 flex justify-center gap-2.5 max-md:bottom-[6.5rem]">
+        {SLIDES.map((s, i) => (
+          <button
+            key={s.key}
+            type="button"
+            onClick={() => go(i)}
+            aria-label={`Show slide ${i + 1} of ${SLIDES.length}`}
+            aria-current={i === active ? 'true' : undefined}
+            className={`relative h-1.5 overflow-hidden rounded-full transition-all duration-500 ${i === active ? 'w-12 bg-white/30' : 'w-6 bg-white/40 hover:bg-white/70'}`}
+          >
+            {i === active && (
+              <span
+                key={active}
+                className="absolute inset-y-0 left-0 rounded-full bg-sun-400"
+                style={{
+                  width: reduced ? '100%' : undefined,
+                  animation: reduced ? 'none' : `heroprogress ${INTERVAL}ms linear forwards`,
+                  animationPlayState: paused ? 'paused' : 'running',
+                }}
+              />
+            )}
+          </button>
+        ))}
+      </div>
+      <style>{`@keyframes heroprogress{from{width:0}to{width:100%}}`}</style>
+    </section>
+  )
+}
+
+function Slide({ slide: s, index, active, phone, still, playing }) {
+  const video = useRef(null)
+  const media = s.video ? (phone ? s.video.phone : s.video.desktop) : null
+  const Title = index === 0 ? 'h1' : 'h2'
+  const backdrop = media ? media.poster : phone ? s.image.phone : s.image.desktop
+
+  // the video plays only while its slide is showing and the hero is on screen
+  useEffect(() => {
+    const v = video.current
+    if (!v) return
+    const sync = () => {
+      if (active && playing && document.visibilityState === 'visible') v.play().catch(() => {})
+      else v.pause()
+    }
+    sync()
+    document.addEventListener('visibilitychange', sync)
+    return () => document.removeEventListener('visibilitychange', sync)
+  }, [active, playing])
+
+  return (
+    <div
+      data-slide={index}
+      role="group"
+      aria-roledescription="slide"
+      aria-label={`${index + 1} of ${SLIDES.length}`}
+      aria-hidden={!active}
+      inert={!active}
+      className={`absolute inset-0 overflow-clip transition-opacity ease-in-out ${active ? 'z-10 opacity-100 duration-700 delay-[550ms]' : 'z-0 opacity-0 duration-500'}`}
+    >
+      {/* media sits below the fixed header so the rooftops are never hidden behind it.
+          Tablet/desktop: edge to edge, anchored to the top, so on wide short windows any trimming
+          comes off the garden at the bottom, never the roof and its panels.
+          Phones: shown whole at the top, with a blurred copy filling the space below. */}
+      <div className="absolute inset-x-0 top-[74px] bottom-0 overflow-clip lg:top-[114px]">
+        {phone && <img src={backdrop} alt="" aria-hidden="true" className="absolute inset-0 size-full scale-110 object-cover blur-2xl brightness-75" loading={index === 0 ? 'eager' : 'lazy'} />}
+        {media && !still ? (
+          <video
+            ref={video}
+            className="relative size-full object-contain object-top md:object-cover md:object-center"
+            src={media.src}
+            poster={media.poster}
+            muted
+            loop
+            playsInline
+            preload={active ? 'auto' : 'metadata'}
+            aria-hidden="true"
+          />
+        ) : (
+          <img
+            src={backdrop}
+            alt={s.alt}
+            className="relative size-full object-contain object-top md:object-cover md:[object-position:var(--focus,top)]"
+            style={s.focus ? { '--focus': s.focus } : undefined}
+            fetchPriority={index === 0 ? 'high' : 'auto'}
+            loading={index === 0 ? 'eager' : 'lazy'}
+          />
+        )}
+      </div>
+
+      {/* shading only behind the text at the bottom, so the panels stay bright */}
+      <div className="pointer-events-none absolute inset-x-0 bottom-0 h-[58%] bg-gradient-to-t from-black/75 via-black/35 to-transparent max-md:h-[66%] max-md:from-black/85 max-md:via-black/45" />
+
+      {/* copy sits low and centred, below the roofline */}
+      <div className="relative flex h-full items-end justify-center pt-[74px] pb-[clamp(5rem,11vh,7rem)] text-center max-md:pb-[9rem] md:[@media(max-height:700px)]:pb-14 lg:pt-[114px]">
+        <div className="container-x flex flex-col items-center [text-shadow:0_2px_20px_rgba(0,0,0,0.45)]">
+          {s.badge && (
+            <p className="slide-anim mb-5 inline-flex items-center [@media(max-height:700px)]:hidden gap-2 rounded-full bg-white/15 py-1.5 pr-4 pl-1.5 text-sm font-semibold text-white ring-1 ring-white/25 backdrop-blur-md">
+              <span className="rounded-full bg-alert px-2.5 py-1 text-xs font-bold">PM Surya Ghar</span>
+              Subsidy up to {subsidy.max}
+            </p>
+          )}
+          <Title className="display max-w-4xl text-[clamp(2.1rem,min(5.2vw,8.5vh),4.25rem)] text-white">
+            <span className="slide-anim block">{s.title[0]}</span>
+            <span className="slide-anim block text-gradient-sun [text-shadow:none] drop-shadow-[0_2px_14px_rgba(0,0,0,0.4)]">{s.title[1]}</span>
+          </Title>
+          <p className="slide-anim mt-4 max-w-xl text-[clamp(1.02rem,1.5vw,1.3rem)] leading-relaxed text-white/90">{s.text}</p>
+          <div className="slide-anim mt-7 flex flex-wrap justify-center gap-3">
+            <Button href={s.cta.href} icon={s.cta.whatsapp ? <WhatsAppIcon className="size-4" /> : undefined}>
+              {s.cta.label}
+            </Button>
+            {s.secondary && (
+              <Button href={s.secondary.href} variant="ghost" className="max-sm:hidden" icon={s.secondary.whatsapp ? <WhatsAppIcon className="size-4" /> : undefined}>
+                {s.secondary.label}
+              </Button>
+            )}
+          </div>
+        </div>
+      </div>
+    </div>
+  )
+}
+
+function Chevron({ dir }) {
+  return (
+    <svg viewBox="0 0 24 24" className="size-5" fill="none" stroke="currentColor" strokeWidth="2.4" aria-hidden="true">
+      <path d={dir === 'left' ? 'M15 5l-7 7 7 7' : 'M9 5l7 7-7 7'} strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  )
+}

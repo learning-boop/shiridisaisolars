@@ -1,0 +1,111 @@
+import Button, { ArrowIcon, WhatsAppIcon } from '../components/ui/Button'
+import SectionHeader from '../components/ui/SectionHeader'
+import { subsidy } from '../data/site'
+import { whatsappLink } from '../lib/contact'
+import Decor from '../components/ui/Shapes'
+
+export default function Subsidy() {
+  return (
+    <section id="subsidy" className="on-dark relative overflow-hidden bg-solar-950 py-[clamp(4.5rem,10vw,8rem)] text-white" aria-label="PM Surya Ghar subsidy">
+      <Decor set="subsidy" />
+      <div className="pointer-events-none absolute -top-48 left-1/2 h-[36rem] w-[64rem] -translate-x-1/2 rounded-full bg-[radial-gradient(ellipse,rgba(250,204,21,0.18),transparent_60%)]" />
+      <div className="container-x relative">
+        <div className="grid items-end gap-10 lg:grid-cols-12">
+          <div className="lg:col-span-7">
+            <p className="mb-5 inline-flex items-center gap-2 rounded-full bg-alert px-3 py-1 text-xs font-bold tracking-wide uppercase">PM Surya Ghar Muft Bijli Yojana</p>
+            <SectionHeader
+              eyebrow="Government subsidy"
+              title="Up to ₹78,000 back on your rooftop solar."
+              accent={[2]}
+              lead="Homeowners get a direct subsidy on rooftop solar. As an MNRE-approved installer we guide you from registration until the subsidy lands in your bank."
+            />
+          </div>
+          <div className="flex flex-wrap gap-3 lg:col-span-5 lg:justify-end" data-reveal>
+            <Button href={whatsappLink('Hi, please help me apply for the PM Surya Ghar subsidy.')} icon={<WhatsAppIcon className="size-4" />}>
+              Check my eligibility
+            </Button>
+          </div>
+        </div>
+
+        {/* slabs */}
+        <div className="mt-14 grid gap-4 md:grid-cols-3">
+          {subsidy.slabs.map((s, i) => (
+            <div
+              key={s.size}
+              className={`relative overflow-hidden rounded-3xl p-8 ${i === 2 ? 'bg-sun-400 text-solar-950' : 'bg-white/[0.06] ring-1 ring-white/10'}`}
+              data-reveal
+              data-reveal-delay={i * 0.08}
+            >
+              <p className={`text-sm font-bold tracking-wide uppercase ${i === 2 ? 'text-solar-950/70' : 'text-white/60'}`}>{s.size} system</p>
+              <p className="mt-3 text-[clamp(2.6rem,4.6vw,3.8rem)] leading-none font-extrabold tracking-tight">{s.amount}</p>
+              {s.note && <p className="mt-3 text-sm font-semibold text-solar-950/70">Maximum subsidy · {s.note}</p>}
+              {i === 2 && <span className="absolute top-6 right-6 rounded-full bg-solar-950 px-3 py-1 text-xs font-bold text-sun-400">Most popular</span>}
+            </div>
+          ))}
+        </div>
+
+        <div className="mt-16 grid gap-12 lg:grid-cols-12">
+          {/* steps */}
+          <div className="lg:col-span-7">
+            <h3 className="text-2xl font-extrabold tracking-tight" data-reveal>
+              How to apply
+            </h3>
+            <ol className="mt-6">
+              {subsidy.steps.map(([title, body], i) => (
+                <li key={title} className="flex gap-5 border-b border-white/10 py-5" data-reveal>
+                  <span className="grid size-9 shrink-0 place-items-center rounded-full bg-sun-400 text-sm font-extrabold text-solar-950">{i + 1}</span>
+                  <div>
+                    <p className="text-lg font-bold">{title}</p>
+                    <p className="mt-1 text-white/70">{body}</p>
+                  </div>
+                </li>
+              ))}
+            </ol>
+            <p className="mt-5 text-sm text-white/60" data-reveal>
+              {subsidy.timeline}
+            </p>
+          </div>
+
+          {/* eligibility + documents */}
+          <div className="space-y-6 lg:col-span-5">
+            <div className="rounded-3xl bg-white p-7 text-ink" data-reveal>
+              <h3 className="text-xl font-extrabold tracking-tight text-solar-950">Who can apply</h3>
+              <ul className="mt-5 space-y-3">
+                {subsidy.eligibility.map((e) => (
+                  <li key={e} className="flex gap-3">
+                    <span className="mt-0.5 grid size-6 shrink-0 place-items-center rounded-full bg-leaf-50 text-leaf-600">
+                      <svg viewBox="0 0 20 20" className="size-3.5" fill="none" stroke="currentColor" strokeWidth="3">
+                        <path d="M4 10.5l4 4 8-9" strokeLinecap="round" strokeLinejoin="round" />
+                      </svg>
+                    </span>
+                    <span className="text-slate-700">{e}</span>
+                  </li>
+                ))}
+              </ul>
+              <p className="mt-5 rounded-xl bg-paper p-3 text-sm text-muted">{subsidy.notEligible}</p>
+            </div>
+            <div className="rounded-3xl bg-white/[0.06] p-7 ring-1 ring-white/10" data-reveal>
+              <h3 className="text-xl font-extrabold tracking-tight">Keep these ready</h3>
+              <div className="mt-5 flex flex-wrap gap-2">
+                {subsidy.documents.map((d) => (
+                  <span key={d} className="rounded-full bg-white/10 px-3.5 py-1.5 text-sm text-white/85">
+                    {d}
+                  </span>
+                ))}
+              </div>
+              <a
+                href={subsidy.officialUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="group mt-6 inline-flex items-center gap-2 text-sm font-semibold text-sun-400 hover:text-sun-300"
+              >
+                Official portal: pmsuryaghar.gov.in
+                <ArrowIcon className="size-4 -rotate-45 transition-transform group-hover:translate-x-0.5" />
+              </a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  )
+}

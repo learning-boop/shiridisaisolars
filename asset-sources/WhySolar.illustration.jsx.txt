@@ -1,0 +1,327 @@
+import SplitText from '../components/ui/SplitText'
+import Button, { WhatsAppIcon } from '../components/ui/Button'
+import { calculator, subsidy } from '../data/site'
+import { estimate } from '../lib/calc'
+import { formatINR, whatsappLink } from '../lib/contact'
+import Decor from '../components/ui/Shapes'
+
+/*
+ * "Why go solar": a light section. Left: an illustrated savings visual (home with
+ * rooftop solar under the sun, with before/after bill cards) — no stock photo. Right: heading,
+ * four benefits and CTAs. Below: a 25-year payback timeline.
+ * Benefit figures are stated on the company's current site; the example home uses
+ * the savings calculator's own assumptions (calc.js / site.js) and the 25-year total
+ * is at today's tariff (labelled). Earlier versions are in asset-sources/
+ * (WhySolar.photo-collage.jsx.txt, WhySolar.charcoal-dial.jsx.txt, WhySolar.navy-stats.jsx.txt) and WhySolarClassic.jsx.
+ */
+const BENEFITS = [
+  { value: subsidy.max, label: 'PM Surya Ghar subsidy', note: 'Credited to your bank by DBT', icon: 'rupee' },
+  { value: '70–90%', label: 'Lower electricity bills', note: 'What most of our customers save', icon: 'down' },
+  { value: '3–5 yrs', label: 'Typical payback', note: 'With current tariffs and subsidy', icon: 'clock' },
+  { value: '25 yrs', label: 'Panel warranty', note: 'Power output, plus 10 years on materials', icon: 'shield' },
+]
+
+const LIFE = 25
+const BILL = calculator.defaultBill
+const ex = estimate(BILL, 'residential')
+const after = BILL - ex.monthlySavings
+const share = ex.monthlySavings / BILL
+const payPct = Math.min(100, (ex.paybackYears / LIFE) * 100)
+
+export default function WhySolar() {
+  return (
+    <section id="why-solar" className="relative overflow-hidden bg-gradient-to-b from-white via-sun-50/70 to-white py-[clamp(4.5rem,10vw,8rem)]" aria-label="Why go solar">
+      <Decor set="why" />
+      <div className="pointer-events-none absolute -top-40 right-[-10%] size-[40rem] rounded-full bg-[radial-gradient(circle,rgba(250,204,21,0.22),transparent_65%)]" aria-hidden="true" />
+
+      <div className="relative container-x">
+        <div className="grid items-center gap-14 lg:grid-cols-12 lg:gap-16">
+          {/* ── photo collage ── */}
+          <div className="lg:col-span-6" data-reveal>
+            <Collage />
+          </div>
+
+          {/* ── copy + benefits ── */}
+          <div className="lg:col-span-6">
+            <p className="eyebrow mb-5" data-reveal>
+              Why go solar now
+            </p>
+            <SplitText text="The sun pays you back. Every single day." className="h2 max-w-xl" accent={[4, 5, 6, 7]} />
+            <p className="lead mt-6 max-w-lg" data-reveal>
+              With the government covering up to {subsidy.max} and most of our customers cutting their bills by 70–90%, rooftop solar has never made more sense for
+              homes in Andhra Pradesh and Telangana.
+            </p>
+
+            <dl className="mt-8 grid gap-3 sm:grid-cols-2">
+              {BENEFITS.map((b, i) => (
+                <div
+                  key={b.label}
+                  data-reveal
+                  data-reveal-delay={i * 0.06}
+                  className="group flex items-start gap-3.5 rounded-2xl bg-white p-4 shadow-[0_12px_30px_-22px_rgba(15,23,42,0.4)] ring-1 ring-line transition-all duration-300 hover:-translate-y-0.5 hover:ring-sun-400/60"
+                >
+                  <span className="grid size-11 shrink-0 place-items-center rounded-xl bg-sun-50 text-sun-600 ring-1 ring-sun-400/30 transition-colors duration-300 group-hover:bg-gradient-to-br group-hover:from-sun-300 group-hover:to-amber group-hover:text-solar-950">
+                    <Icon name={b.icon} />
+                  </span>
+                  <span className="min-w-0">
+                    <dd className="text-[1.45rem] leading-none font-extrabold tracking-tight whitespace-nowrap text-solar-950">{b.value}</dd>
+                    <dt className="mt-1.5 text-sm font-bold text-solar-900">{b.label}</dt>
+                    <p className="mt-0.5 text-xs leading-snug text-muted">{b.note}</p>
+                  </span>
+                </div>
+              ))}
+            </dl>
+
+            <div className="mt-8 flex flex-wrap gap-3" data-reveal>
+              <Button href="#calculator">Calculate your savings</Button>
+              <Button href={whatsappLink('Hi, I would like to know how much I can save with rooftop solar.')} variant="outline" icon={<WhatsAppIcon className="size-4" />}>
+                Ask an expert
+              </Button>
+            </div>
+          </div>
+        </div>
+
+        {/* ── 25-year payback timeline ── */}
+        <div className="mt-16 rounded-[1.75rem] bg-white p-6 shadow-[0_24px_60px_-36px_rgba(11,31,77,0.35)] ring-1 ring-line md:p-8" data-reveal>
+          <div className="flex flex-wrap items-end justify-between gap-3">
+            <div>
+              <p className="text-xs font-bold tracking-[0.16em] text-sun-600 uppercase">Your 25 years with solar</p>
+              <p className="mt-1.5 text-lg font-extrabold tracking-tight text-solar-950 md:text-xl">
+                Paid back in about {ex.paybackYears.toFixed(1)} years, then power at almost no cost
+              </p>
+            </div>
+            <p className="text-xs text-muted">
+              Example: {formatINR(BILL)}/month bill, {ex.kw} kW system
+            </p>
+          </div>
+
+          <div className="relative mt-8 mb-2 md:mt-10 md:mb-14">
+            <div className="flex h-3.5 overflow-hidden rounded-full bg-paper ring-1 ring-line">
+              <span className="h-full bg-gradient-to-r from-sun-400 to-amber" style={{ width: `${payPct}%` }} />
+              <span className="h-full flex-1 bg-gradient-to-r from-leaf-500 to-leaf-600" />
+            </div>
+            <Marker at={0} label="Install" value={`${formatINR(ex.netCost)} after subsidy`} align="start" />
+            <Marker at={payPct} label={`Year ${ex.paybackYears.toFixed(1)}`} value="System paid for itself" highlight />
+            <Marker at={100} label={`Year ${LIFE}`} value={`~${formatINR(ex.yearlySavings * LIFE)} saved*`} align="end" />
+          </div>
+
+          <ol className="mt-8 grid gap-2 md:hidden">
+            {[
+              ['Install', `${formatINR(ex.netCost)} after subsidy`, false],
+              [`Year ${ex.paybackYears.toFixed(1)}`, 'System paid for itself', true],
+              [`Year ${LIFE}`, `~${formatINR(ex.yearlySavings * LIFE)} saved*`, false],
+            ].map(([l, v, h]) => (
+              <li key={l} className="flex items-center justify-between gap-3 rounded-xl bg-paper px-3.5 py-2.5 text-sm ring-1 ring-line">
+                <span className={`font-extrabold ${h ? 'text-sun-600' : 'text-solar-950'}`}>{l}</span>
+                <span className="text-muted">{v}</span>
+              </li>
+            ))}
+          </ol>
+
+          <div className="mt-6 flex flex-wrap items-center justify-between gap-x-6 gap-y-2 text-xs text-muted md:mt-12">
+            <span className="flex flex-wrap items-center gap-x-5 gap-y-2">
+              <span className="flex items-center gap-2">
+                <span className="h-2 w-5 rounded-full bg-gradient-to-r from-sun-400 to-amber" /> Paying back
+              </span>
+              <span className="flex items-center gap-2">
+                <span className="h-2 w-5 rounded-full bg-leaf-500" /> Savings you keep
+              </span>
+            </span>
+            <span>*At today&apos;s tariff, without price rises or panel ageing. Exact figures after a free site survey.</span>
+          </div>
+        </div>
+      </div>
+    </section>
+  )
+}
+
+/**
+ * Savings visual (no photo): a flat illustration of a home with rooftop panels under
+ * the sun, with a "before" and an "after" electricity-bill card in front of it.
+ * Amounts are the example home from the calculator's assumptions.
+ */
+function Collage() {
+  const R = 30
+  const C = 2 * Math.PI * R
+  return (
+    <div className="relative mx-auto max-w-xl pb-10">
+      {/* illustration panel */}
+      <div className="relative aspect-[4/3.3] overflow-hidden rounded-[2rem] bg-gradient-to-b from-[#dbeafe] via-[#eef5ff] to-sun-50 shadow-[0_40px_80px_-44px_rgba(11,31,77,0.5)] ring-1 ring-line">
+        <HomeIllustration />
+      </div>
+
+      {/* bill: before (behind, tilted) */}
+      <div className="absolute bottom-0 left-2 w-[52%] -rotate-[5deg] rounded-2xl bg-white/90 p-4 shadow-[0_20px_44px_-22px_rgba(11,31,77,0.45)] ring-1 ring-line sm:left-0">
+        <BillHeader label="Before solar" tone="text-muted" />
+        <p className="mt-2 text-[1.9rem] leading-none font-extrabold tracking-tight text-slate-400 line-through decoration-alert/70 decoration-[3px]">{formatINR(BILL)}</p>
+        <p className="mt-1.5 text-xs text-muted">Monthly electricity bill</p>
+      </div>
+
+      {/* bill: after (front) */}
+      <div className="absolute right-2 -bottom-4 w-[56%] rotate-[3deg] overflow-hidden rounded-2xl bg-white shadow-[0_28px_56px_-22px_rgba(11,31,77,0.55)] ring-1 ring-line sm:right-0">
+        <span className="block h-1.5 bg-gradient-to-r from-sun-400 via-amber to-leaf-500" />
+        <div className="p-4">
+          <BillHeader label={`With ${ex.kw} kW rooftop solar`} tone="text-solar-700" />
+          <p className="mt-2 text-[2.1rem] leading-none font-extrabold tracking-tight text-solar-950">~{formatINR(after)}</p>
+          <p className="mt-2 inline-flex items-center gap-1.5 rounded-full bg-leaf-50 px-2.5 py-1 text-xs font-bold text-leaf-700 ring-1 ring-leaf-600/20">
+            <svg viewBox="0 0 20 20" className="size-3" fill="none" stroke="currentColor" strokeWidth="3" aria-hidden="true">
+              <path d="M4 10.5l4 4 8-9" strokeLinecap="round" strokeLinejoin="round" />
+            </svg>
+            You save {formatINR(ex.monthlySavings)} / month
+          </p>
+        </div>
+      </div>
+
+      {/* floating dial */}
+      <div className="shape-float absolute top-5 left-5 flex items-center gap-3 rounded-2xl bg-white/95 p-2.5 pr-4 shadow-[0_20px_44px_-20px_rgba(11,31,77,0.45)] ring-1 ring-line backdrop-blur">
+        <div className="relative size-14 shrink-0" role="img" aria-label={`Solar covers about ${Math.round(share * 100)}% of a ${formatINR(BILL)} bill`}>
+          <svg viewBox="0 0 72 72" className="size-full -rotate-90">
+            <circle cx="36" cy="36" r={R} fill="none" stroke="#f1f5f9" strokeWidth="8" />
+            <circle cx="36" cy="36" r={R} fill="none" stroke="#facc15" strokeWidth="8" strokeLinecap="round" strokeDasharray={`${C * share} ${C}`} />
+          </svg>
+          <span className="absolute inset-0 grid place-items-center text-xs font-extrabold text-solar-950">{Math.round(share * 100)}%</span>
+        </div>
+        <p className="text-xs leading-snug font-bold text-solar-950">
+          of your bill
+          <br />
+          <span className="text-muted">covered by solar</span>
+        </p>
+      </div>
+
+      {/* floating chip: payback */}
+      <div className="shape-float absolute top-[42%] right-3 inline-flex items-center gap-2 rounded-full bg-leaf-600 px-3.5 py-2 text-xs font-bold text-white shadow-[0_16px_34px_-14px_rgba(22,163,74,0.8)] [animation-delay:-4s]">
+        <svg viewBox="0 0 24 24" className="size-4" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" aria-hidden="true">
+          <circle cx="12" cy="12" r="9" />
+          <path d="M12 7v5l3 2" />
+        </svg>
+        Paid back in ~{ex.paybackYears.toFixed(1)} yrs
+      </div>
+    </div>
+  )
+}
+
+function BillHeader({ label, tone }) {
+  return (
+    <p className={`flex items-center gap-1.5 text-[0.7rem] font-bold tracking-wide uppercase ${tone}`}>
+      <svg viewBox="0 0 24 24" className="size-3.5" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+        <path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8zM14 3v5h5M9 13h6M9 17h4" />
+      </svg>
+      {label}
+    </p>
+  )
+}
+
+/** Flat illustration: sun, sky, a two-storey home with a solar array, trees. */
+function HomeIllustration() {
+  // solar cells laid on the sloped roof plane (a trapezoid from y=96 to y=150)
+  const cells = []
+  for (let r = 0; r < 3; r++) {
+    const y = 103 + r * 15
+    const left = 165 - (y - 96) * 0.74 + 9
+    const right = 290 + (y - 96) * 0.74 - 9
+    const w = (right - left) / 6
+    for (let c = 0; c < 6; c++) {
+      const x = left + c * w
+      cells.push(<path key={`${r}-${c}`} d={`M${x + 1} ${y}h${w - 2}l-2 12h${-(w - 2)}z`} fill="url(#ws-cell)" stroke="#cfe0ff" strokeWidth="0.8" />)
+    }
+  }
+  return (
+    <svg viewBox="0 0 400 330" className="absolute inset-0 size-full" role="img" aria-label="Illustration of a home with rooftop solar panels in the sun">
+      <defs>
+        <linearGradient id="ws-cell" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stopColor="#2563eb" />
+          <stop offset="1" stopColor="#0b1f4d" />
+        </linearGradient>
+        <radialGradient id="ws-sun" cx="0.5" cy="0.5" r="0.5">
+          <stop offset="0" stopColor="#fde047" />
+          <stop offset="1" stopColor="#f0a818" />
+        </radialGradient>
+      </defs>
+
+      {/* sun + rays */}
+      <g className="shape-spin" style={{ transformOrigin: '318px 70px' }}>
+        {Array.from({ length: 12 }).map((_, i) => (
+          <rect key={i} x="315" y="18" width="6" height="16" rx="3" fill="#facc15" opacity="0.7" transform={`rotate(${i * 30} 318 70)`} />
+        ))}
+      </g>
+      <circle cx="318" cy="70" r="28" fill="url(#ws-sun)" />
+      {/* sunlight reaching the panels */}
+      <path d="M296 88 L262 112" stroke="#facc15" strokeWidth="3" strokeDasharray="2 7" strokeLinecap="round" className="ed-flow" />
+      <path d="M302 98 L276 124" stroke="#facc15" strokeWidth="3" strokeDasharray="2 7" strokeLinecap="round" className="ed-flow" />
+
+      {/* hills */}
+      <path d="M0 250 C70 222 130 232 200 246 S330 226 400 240 V330 H0z" fill="#bbf7d0" opacity="0.7" />
+      <path d="M0 272 C90 252 160 262 240 270 S350 258 400 266 V330 H0z" fill="#86efac" opacity="0.65" />
+
+      {/* trees */}
+      <circle cx="64" cy="214" r="26" fill="#22c55e" />
+      <circle cx="44" cy="226" r="18" fill="#16a34a" />
+      <rect x="60" y="230" width="6" height="34" rx="2" fill="#92400e" />
+      <circle cx="350" cy="222" r="20" fill="#22c55e" />
+      <rect x="347" y="236" width="6" height="28" rx="2" fill="#92400e" />
+
+      {/* house */}
+      <path d="M165 96 H290 L316 152 H124 Z" fill="#475569" />
+      <path d="M165 96 H290 L316 152 H124 Z" fill="none" stroke="#334155" strokeWidth="3" strokeLinejoin="round" />
+      {cells}
+      <rect x="138" y="150" width="152" height="114" rx="4" fill="#ffffff" stroke="#cbd5e1" strokeWidth="2" />
+      <rect x="138" y="204" width="152" height="6" fill="#e2e8f0" />
+      {/* windows (warm light inside) */}
+      <rect x="156" y="164" width="36" height="28" rx="3" fill="#fef3c7" stroke="#94a3b8" strokeWidth="2" />
+      <rect x="236" y="164" width="36" height="28" rx="3" fill="#fef3c7" stroke="#94a3b8" strokeWidth="2" />
+      <rect x="156" y="220" width="36" height="28" rx="3" fill="#fef3c7" stroke="#94a3b8" strokeWidth="2" />
+      {/* door */}
+      <rect x="226" y="218" width="30" height="46" rx="3" fill="#b45309" />
+      <circle cx="250" cy="242" r="2" fill="#fde68a" />
+      {/* inverter on the wall + conduit */}
+      <rect x="276" y="222" width="10" height="16" rx="2" fill="#0b1f4d" />
+      <path d="M281 222 V158" stroke="#64748b" strokeWidth="2" strokeDasharray="3 3" />
+
+      {/* ground line */}
+      <rect x="0" y="262" width="400" height="4" fill="#4ade80" opacity="0.5" />
+    </svg>
+  )
+}
+
+function Marker({ at, label, value, align = 'center', highlight }) {
+  const pos = align === 'start' ? 'left-0 items-start text-left' : align === 'end' ? 'right-0 items-end text-right' : '-translate-x-1/2 items-center text-center'
+  return (
+    <div className={`absolute top-0 flex flex-col ${pos}`} style={align === 'center' ? { left: `${at}%` } : undefined}>
+      <span className={`-mt-[0.45rem] grid size-7 place-items-center rounded-full ring-4 ring-white ${highlight ? 'bg-solar-950' : 'bg-paper'}`} aria-hidden="true">
+        <span className={`size-2.5 rounded-full ${highlight ? 'bg-sun-400' : 'bg-solar-700'}`} />
+      </span>
+      <span className={`mt-2 text-xs font-extrabold whitespace-nowrap max-md:hidden ${highlight ? 'text-sun-600' : 'text-solar-950'}`}>{label}</span>
+      <span className="mt-0.5 text-[0.7rem] whitespace-nowrap text-muted max-md:hidden">{value}</span>
+    </div>
+  )
+}
+
+function Icon({ name }) {
+  const common = { viewBox: '0 0 24 24', className: 'size-5', fill: 'none', stroke: 'currentColor', strokeWidth: 2, strokeLinecap: 'round', strokeLinejoin: 'round', 'aria-hidden': true }
+  if (name === 'rupee')
+    return (
+      <svg {...common}>
+        <path d="M7 5h10M7 9.5h10M7 5c4.5 0 6 1.6 6 4.5S11.5 14 7 14l8 6" />
+      </svg>
+    )
+  if (name === 'down')
+    return (
+      <svg {...common}>
+        <path d="M3 6l6.5 6.5 4-4L21 16" />
+        <path d="M15 16h6v-6" />
+      </svg>
+    )
+  if (name === 'clock')
+    return (
+      <svg {...common}>
+        <circle cx="12" cy="12" r="8.5" />
+        <path d="M12 7.5V12l3 2" />
+      </svg>
+    )
+  return (
+    <svg {...common}>
+      <path d="M12 3l7.5 3v5.5c0 4.5-3.2 8.2-7.5 9.5-4.3-1.3-7.5-5-7.5-9.5V6z" />
+      <path d="M8.5 12l2.5 2.5 4.5-5" />
+    </svg>
+  )
+}

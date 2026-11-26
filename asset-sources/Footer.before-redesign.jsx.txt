@@ -1,0 +1,85 @@
+import Logo from './Logo'
+import { company, nav, certifications } from '../../data/site'
+import { scrollToHash } from '../../hooks/useSmoothScroll'
+import { whatsappLink } from '../../lib/contact'
+
+export default function Footer() {
+  const go = (e, href) => {
+    e.preventDefault()
+    scrollToHash(href)
+  }
+  return (
+    <footer className="on-dark relative bg-[#111827] pt-20 pb-28 text-white md:pb-12">
+      <div className="h-1 bg-gradient-to-r from-sun-500 via-amber to-leaf-600 absolute inset-x-0 top-0" />
+      <div className="container-x">
+        <div className="grid gap-12 md:grid-cols-12">
+          <div className="md:col-span-4">
+            <div className="inline-block rounded-2xl bg-white p-4">
+              <Logo variant="full" className="w-40" />
+            </div>
+            <p className="mt-6 max-w-xs text-sm leading-relaxed text-white/65">
+              Rooftop solar for homes, businesses and industry across {company.regions}. MNRE-approved installer based in Vijayawada.
+            </p>
+            <ul className="mt-6 flex flex-wrap gap-2">
+              {certifications.slice(0, 3).map((c) => (
+                <li key={c} className="rounded-full border border-white/15 px-3 py-1 text-xs text-white/70">
+                  {c}
+                </li>
+              ))}
+            </ul>
+          </div>
+          <nav className="md:col-span-3" aria-label="Footer">
+            <p className="mb-5 text-sm font-bold text-sun-400">Explore</p>
+            <ul className="grid grid-cols-2 gap-y-3 text-sm">
+              {[...nav, { label: 'Contact', href: '#contact' }].map((n) => (
+                <li key={n.href}>
+                  <a href={n.href} onClick={(e) => go(e, n.href)} className="text-white/70 hover:text-white">
+                    {n.label}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </nav>
+          <div className="md:col-span-3">
+            <p className="mb-5 text-sm font-bold text-sun-400">Talk to us</p>
+            <ul className="space-y-3 text-sm">
+              {company.phones.map((p) => (
+                <li key={p.href}>
+                  <a href={p.href} className="text-white/80 hover:text-white">
+                    {p.label}
+                  </a>
+                </li>
+              ))}
+              <li>
+                <a href={`mailto:${company.email}`} className="text-white/80 hover:text-white">
+                  {company.email}
+                </a>
+              </li>
+              <li>
+                <a href={whatsappLink()} target="_blank" rel="noopener noreferrer" className="font-semibold text-leaf-500 hover:text-leaf-50">
+                  Chat on WhatsApp →
+                </a>
+              </li>
+            </ul>
+          </div>
+          <div className="md:col-span-2">
+            <p className="mb-5 text-sm font-bold text-sun-400">Office</p>
+            <address className="text-sm leading-relaxed text-white/70 not-italic">
+              {company.address.map((l) => (
+                <span key={l} className="block">
+                  {l}
+                </span>
+              ))}
+            </address>
+          </div>
+        </div>
+        <div className="mt-14 flex flex-col justify-between gap-3 border-t border-white/10 pt-8 text-xs text-white/45 sm:flex-row">
+          <p>
+            © {new Date().getFullYear()} {company.name}. All rights reserved.
+          </p>
+          <p>Subsidy figures follow PM Surya Ghar scheme guidelines. Calculator results are estimates.</p>
+        </div>
+      </div>
+    </footer>
+  )
+}

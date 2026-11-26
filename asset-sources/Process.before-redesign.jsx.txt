@@ -1,0 +1,102 @@
+import { useLayoutEffect, useRef } from 'react'
+import { gsap } from 'gsap'
+import { ScrollTrigger } from 'gsap/ScrollTrigger'
+import SectionHeader from '../components/ui/SectionHeader'
+import Button, { WhatsAppIcon } from '../components/ui/Button'
+import { processSteps } from '../data/site'
+import { whatsappLink } from '../lib/contact'
+
+gsap.registerPlugin(ScrollTrigger)
+
+const ICONS = [
+  'M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z',
+  'M12 21s-7-6.2-7-11a7 7 0 1 1 14 0c0 4.8-7 11-7 11zM12 12a2 2 0 1 0 0-4 2 2 0 0 0 0 4z',
+  'M3 21h18M5 21V8l7-5 7 5v13M9 21v-6h6v6',
+  'M9 12l2 2 4-4M7 3h10a2 2 0 0 1 2 2v16l-7-3-7 3V5a2 2 0 0 1 2-2z',
+  'M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.5 2.5-2.4-.6-.6-2.4z',
+  'M13 2L3 14h9l-1 8 10-12h-9z',
+]
+
+/**
+ * Installation journey. Desktop: the section pins and the step cards slide
+ * sideways as you scroll. Phones / reduced motion: a simple vertical stack.
+ */
+export default function Process({ reduced }) {
+  const section = useRef(null)
+  const track = useRef(null)
+
+  useLayoutEffect(() => {
+    if (reduced) return
+    const mm = gsap.matchMedia()
+    mm.add('(min-width: 1024px)', () => {
+      const distance = () => track.current.scrollWidth - track.current.parentElement.clientWidth
+      const tween = gsap.to(track.current, {
+        x: () => -distance(),
+        ease: 'none',
+        scrollTrigger: {
+          trigger: section.current,
+          start: 'top top',
+          end: () => `+=${distance()}`,
+          pin: true,
+          scrub: 0.8,
+          invalidateOnRefresh: true,
+        },
+      })
+      gsap.to('.journey-progress', {
+        scaleX: 1,
+        ease: 'none',
+        scrollTrigger: { trigger: section.current, start: 'top top', end: () => `+=${distance()}`, scrub: true },
+      })
+      return () => tween.kill()
+    })
+    return () => mm.revert()
+  }, [reduced])
+
+  return (
+    <section id="process" ref={section} className="relative overflow-hidden bg-paper py-[clamp(4.5rem,9vw,7rem)] lg:flex lg:min-h-screen lg:flex-col lg:justify-center lg:pt-24 lg:pb-8" aria-label="Installation process">
+      <div className="container-x flex flex-wrap items-end justify-between gap-8">
+        <SectionHeader eyebrow="Your solar journey" title="From first call to first unit generated." accent={[5, 6]} />
+        <div data-reveal>
+          <Button href={whatsappLink('Hi, I would like to book a free site survey.')} variant="whatsapp" icon={<WhatsAppIcon className="size-4" />}>
+            Book a free site survey
+          </Button>
+        </div>
+      </div>
+
+      <div className="container-x mt-12 lg:mt-10">
+        <div className="overflow-visible">
+          <ol ref={track} className="flex flex-col gap-4 lg:w-max lg:flex-row lg:gap-6">
+            {processSteps.map((s, i) => (
+              <li
+                key={s.title}
+                className={`relative flex flex-col overflow-hidden rounded-[1.75rem] p-8 lg:h-[21rem] lg:w-[24rem] ${
+                  i === processSteps.length - 1 ? 'on-dark bg-solar-950 text-white' : 'bg-white ring-1 ring-line'
+                }`}
+              >
+                <span
+                  className={`pointer-events-none absolute -top-6 -right-2 text-[8rem] leading-none font-extrabold ${
+                    i === processSteps.length - 1 ? 'text-white/[0.06]' : 'text-solar-950/[0.05]'
+                  }`}
+                  aria-hidden="true"
+                >
+                  {i + 1}
+                </span>
+                <span className="grid size-14 place-items-center rounded-2xl bg-sun-400 text-solar-950">
+                  <svg viewBox="0 0 24 24" className="size-6" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                    <path d={ICONS[i]} />
+                  </svg>
+                </span>
+                <p className={`mt-6 text-sm font-bold ${i === processSteps.length - 1 ? 'text-sun-400' : 'text-solar-700'}`}>Step {String(i + 1).padStart(2, '0')}</p>
+                <h3 className={`mt-2 text-[1.7rem] leading-tight font-extrabold tracking-tight ${i === processSteps.length - 1 ? '' : 'text-solar-950'}`}>{s.title}</h3>
+                <p className={`mt-3 ${i === processSteps.length - 1 ? 'text-white/75' : 'text-muted'}`}>{s.body}</p>
+              </li>
+            ))}
+          </ol>
+        </div>
+        <div className="mt-10 hidden h-1 overflow-hidden rounded-full bg-line lg:block" aria-hidden="true">
+          <div className="journey-progress h-full origin-left scale-x-0 rounded-full bg-gradient-to-r from-sun-500 to-amber" />
+        </div>
+      </div>
+    </section>
+  )
+}

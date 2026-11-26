@@ -1,0 +1,260 @@
+@import 'tailwindcss';
+
+/*
+ * Brand theme — Shri Shiridi Sai Solar.
+ * Colours come from the company logo and the current shiridisaisolars.com
+ * stylesheet: sun yellow (#eab308), solar blue (#1e40af / #1e3a8a),
+ * leaf green (#16a34a), subsidy red (#dc2626), dark (#111827). Font: Inter.
+ */
+@theme {
+  --font-sans: 'Inter Variable', ui-sans-serif, system-ui, sans-serif;
+  --font-display: 'Inter Variable', ui-sans-serif, system-ui, sans-serif;
+
+  --color-sun-50: #fefce8;
+  --color-sun-100: #fef9c3;
+  --color-sun-300: #fde047;
+  --color-sun-400: #facc15;
+  --color-sun-500: #eab308;
+  --color-sun-600: #ca8a04;
+  --color-amber: #f0a818; /* logo sun */
+
+  --color-solar-50: #eff6ff;
+  --color-solar-100: #dbeafe;
+  --color-solar-500: #3b82f6;
+  --color-solar-600: #2563eb;
+  --color-solar-700: #1d4ed8;
+  --color-solar-800: #1e40af;
+  --color-solar-900: #1e3a8a;
+  --color-solar-950: #0b1f4d; /* deep brand navy for dark sections */
+  --color-night: #071430;
+
+  --color-leaf-50: #f0fdf4;
+  --color-leaf-500: #22c55e;
+  --color-leaf-600: #16a34a;
+  --color-leaf-700: #15803d;
+
+  --color-alert: #dc2626;
+  --color-ink: #0f172a; /* body text */
+  --color-muted: #475569;
+  --color-line: #e2e8f0;
+  --color-paper: #f8fafc;
+
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@layer base {
+  html {
+    background: #fff;
+    color: var(--color-ink);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+  }
+  html.lenis,
+  html.lenis body {
+    height: auto;
+  }
+  .lenis.lenis-smooth {
+    scroll-behavior: auto !important;
+  }
+  .lenis.lenis-stopped {
+    overflow: hidden;
+  }
+  body {
+    font-family: var(--font-sans);
+    overflow-x: hidden;
+  }
+  ::selection {
+    background: var(--color-sun-400);
+    color: var(--color-solar-950);
+  }
+  :focus-visible {
+    outline: 2px solid var(--color-solar-600);
+    outline-offset: 3px;
+    border-radius: 6px;
+  }
+  section[id] {
+    scroll-margin-top: 84px;
+  }
+}
+
+@layer components {
+  .container-x {
+    width: 100%;
+    max-width: 82rem;
+    margin-inline: auto;
+    padding-inline: clamp(1.25rem, 4vw, 3rem);
+  }
+  .eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.6rem;
+    font-size: 0.78rem;
+    font-weight: 700;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--color-solar-700);
+  }
+  .eyebrow::before {
+    content: '';
+    width: 0.55rem;
+    height: 0.55rem;
+    border-radius: 999px;
+    background: var(--color-sun-500);
+    box-shadow: 0 0 0 4px rgb(234 179 8 / 0.2);
+  }
+  .on-dark .eyebrow {
+    color: var(--color-sun-400);
+  }
+  .display {
+    font-family: var(--font-display);
+    font-weight: 800;
+    letter-spacing: -0.04em;
+    line-height: 0.98;
+  }
+  .h2 {
+    font-family: var(--font-display);
+    font-weight: 800;
+    letter-spacing: -0.035em;
+    line-height: 1.05;
+    font-size: clamp(2.1rem, 4.6vw, 3.9rem);
+    color: var(--color-solar-950);
+  }
+  .on-dark .h2 {
+    color: #fff;
+  }
+  .lead {
+    font-size: clamp(1.05rem, 1.35vw, 1.2rem);
+    line-height: 1.65;
+    color: var(--color-muted);
+  }
+  .on-dark .lead {
+    color: rgb(255 255 255 / 0.72);
+  }
+  .hairline {
+    border-color: var(--color-line);
+  }
+  .on-dark .hairline {
+    border-color: rgb(255 255 255 / 0.12);
+  }
+  .card {
+    background: #fff;
+    border: 1px solid var(--color-line);
+    border-radius: 1.5rem;
+    box-shadow: 0 1px 2px rgb(15 23 42 / 0.04), 0 12px 32px -12px rgb(15 23 42 / 0.12);
+  }
+  .text-gradient-sun {
+    background: linear-gradient(100deg, var(--color-sun-500), var(--color-amber) 55%, #f97316);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+  .bg-dots {
+    background-image: radial-gradient(rgb(30 64 175 / 0.09) 1px, transparent 1px);
+    background-size: 22px 22px;
+  }
+  .grain::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    opacity: 0.05;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
+  /* word-by-word text reveal */
+  .split-word {
+    display: inline-block;
+    overflow: hidden;
+    vertical-align: top;
+    padding-bottom: 0.08em;
+    margin-bottom: -0.08em;
+  }
+  .split-inner {
+    display: inline-block;
+    will-change: transform;
+  }
+  .field {
+    width: 100%;
+    background: #fff;
+    border: 1px solid #cbd5e1;
+    border-radius: 0.85rem;
+    padding: 0.8rem 1rem;
+    margin-top: 0.4rem;
+    color: var(--color-ink);
+    font-size: 1rem;
+    transition:
+      border-color 0.25s,
+      box-shadow 0.25s;
+  }
+  .field:focus {
+    outline: none;
+    border-color: var(--color-solar-600);
+    box-shadow: 0 0 0 4px rgb(37 99 235 / 0.15);
+  }
+  .field::placeholder {
+    color: #94a3b8;
+  }
+  .range {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 100%;
+    height: 6px;
+    border-radius: 999px;
+    background: linear-gradient(to right, var(--color-sun-500) var(--fill, 20%), #e2e8f0 var(--fill, 20%));
+  }
+  .range::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    width: 28px;
+    height: 28px;
+    border-radius: 999px;
+    background: #fff;
+    border: 7px solid var(--color-sun-500);
+    box-shadow: 0 4px 14px rgb(234 179 8 / 0.45);
+    cursor: grab;
+  }
+  .range::-moz-range-thumb {
+    width: 16px;
+    height: 16px;
+    border-radius: 999px;
+    background: #fff;
+    border: 6px solid var(--color-sun-500);
+  }
+}
+
+/* decorative shapes (components/ui/Shapes.jsx) */
+.shape-float {
+  animation: shape-float 7s ease-in-out infinite;
+}
+.shape-float.shape-slow {
+  animation-duration: 11s;
+}
+.shape-spin {
+  animation: shape-spin 40s linear infinite;
+}
+.shape-spin.shape-rev {
+  animation-direction: reverse;
+  animation-duration: 28s;
+}
+@keyframes shape-float {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-14px);
+  }
+}
+@keyframes shape-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}

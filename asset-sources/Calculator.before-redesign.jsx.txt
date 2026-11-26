@@ -1,0 +1,192 @@
+import { useMemo, useState } from 'react'
+import SectionHeader from '../components/ui/SectionHeader'
+import AnimatedNumber from '../components/ui/AnimatedNumber'
+import { WhatsAppIcon } from '../components/ui/Button'
+import { calculator as cfg } from '../data/site'
+import { estimate } from '../lib/calc'
+import { formatINR, whatsappLink } from '../lib/contact'
+import Decor from '../components/ui/Shapes'
+
+const TYPES = [
+  ['residential', 'Home'],
+  ['commercial', 'Business'],
+  ['industrial', 'Industry'],
+]
+
+const inr = (v) => formatINR(v)
+const oneDecimal = (v) => v.toFixed(1)
+
+export default function Calculator() {
+  const [bill, setBill] = useState(cfg.defaultBill)
+  const [type, setType] = useState('residential')
+  const r = useMemo(() => estimate(bill, type), [bill, type])
+  const fill = ((bill - cfg.minBill) / (cfg.maxBill - cfg.minBill)) * 100
+  const blocks = Math.max(r.kw, 10)
+
+  const share = [
+    `Hi, I used your solar calculator.`,
+    `Monthly bill: ${formatINR(bill)} (${TYPES.find((t) => t[0] === type)[1]})`,
+    `Suggested system: ${r.kw} kW`,
+    `Estimated cost after subsidy: ${formatINR(r.netCost)}`,
+    `Please share an exact quote.`,
+  ].join('\n')
+
+  return (
+    <section id="calculator" className="relative overflow-hidden bg-sun-50 py-[clamp(4.5rem,10vw,8rem)]" aria-label="Solar savings calculator">
+      <Decor set="calculator" />
+      <div className="bg-dots absolute inset-0" />
+      <div className="container-x relative">
+        <SectionHeader
+          align="center"
+          eyebrow="Savings calculator"
+          title="See what your roof could save."
+          accent={[4, 5]}
+          lead="Move the slider to your average monthly electricity bill. We’ll size a system and estimate your costs, subsidy and payback."
+        />
+
+        <div className="mt-14 grid overflow-hidden rounded-[2rem] bg-white shadow-[0_30px_80px_-30px_rgba(11,31,77,0.35)] ring-1 ring-line lg:grid-cols-2">
+          {/* inputs */}
+          <div className="p-[clamp(1.75rem,4vw,3.25rem)]" data-reveal>
+            <div className="flex items-center justify-between gap-4">
+              <label htmlFor="bill" className="text-sm font-bold tracking-wide text-muted uppercase">
+                Monthly electricity bill
+              </label>
+              <div className="flex items-baseline rounded-xl border border-line bg-paper px-3 py-1.5">
+                <span className="text-muted">₹</span>
+                <input
+                  type="number"
+                  inputMode="numeric"
+                  min={cfg.minBill}
+                  max={cfg.maxBill}
+                  step={100}
+                  value={bill}
+                  onChange={(e) => setBill(Math.min(cfg.maxBill, Math.max(0, Number(e.target.value) || 0)))}
+                  onBlur={() => setBill((b) => Math.max(cfg.minBill, b))}
+                  className="w-24 bg-transparent text-right text-lg font-bold text-solar-950 outline-none"
+                  aria-label="Monthly bill in rupees"
+                />
+              </div>
+            </div>
+            <p className="mt-7 text-[clamp(3.2rem,7vw,5.5rem)] leading-none font-extrabold tracking-tight text-solar-950">
+              <AnimatedNumber value={bill} format={inr} />
+            </p>
+            <input
+              id="bill"
+              type="range"
+              min={cfg.minBill}
+              max={cfg.maxBill}
+              step={100}
+              value={bill}
+              onChange={(e) => setBill(Number(e.target.value))}
+              className="range mt-8"
+              style={{ '--fill': `${fill}%` }}
+            />
+            <div className="mt-3 flex justify-between text-xs font-semibold text-slate-400">
+              <span>{formatINR(cfg.minBill)}</span>
+              <span>{formatINR(cfg.maxBill)}</span>
+            </div>
+
+            <fieldset className="mt-10">
+              <legend className="mb-3 text-sm font-bold tracking-wide text-muted uppercase">Property type</legend>
+              <div className="inline-flex rounded-full bg-paper p-1 ring-1 ring-line">
+                {TYPES.map(([k, label]) => (
+                  <button
+                    key={k}
+                    type="button"
+                    onClick={() => setType(k)}
+                    aria-pressed={type === k}
+                    className={`rounded-full px-5 py-2.5 text-sm font-bold transition-colors duration-300 ${
+                      type === k ? 'bg-solar-800 text-white shadow' : 'text-slate-600 hover:text-solar-900'
+                    }`}
+                  >
+                    {label}
+                  </button>
+                ))}
+              </div>
+            </fieldset>
+
+            <p className="mt-10 rounded-2xl bg-paper p-4 text-xs leading-relaxed text-muted">
+              Estimates only. Assumes about 1 kW per {formatINR(cfg.billPerKw)} of monthly bill, {formatINR(cfg.costPerKw)} per kW installed and{' '}
+              {Math.round(cfg.savingsShare * 100)}% of your bill saved. The PM Surya Ghar subsidy applies to homes only. Your exact quote follows a free site
+              survey.
+            </p>
+          </div>
+
+          {/* results */}
+          <div className="on-dark relative bg-gradient-to-br from-solar-800 via-solar-900 to-solar-950 p-[clamp(1.75rem,4vw,3.25rem)] text-white" data-reveal data-reveal-delay="0.1">
+            <div className="pointer-events-none absolute -top-20 -right-20 size-72 rounded-full bg-[radial-gradient(circle,rgba(250,204,21,0.3),transparent_65%)]" />
+            <div className="relative flex items-end justify-between gap-6">
+              <div>
+                <p className="text-sm font-bold tracking-wide text-white/65 uppercase">Recommended system</p>
+                <p className="mt-2 text-[clamp(3.2rem,7vw,5.5rem)] leading-none font-extrabold tracking-tight text-sun-400">
+                  <AnimatedNumber value={r.kw} /> <span className="text-[0.45em]">kW</span>
+                </p>
+              </div>
+              <p className="pb-2 text-right text-sm text-white/65">
+                Roof space
+                <br />
+                <span className="text-lg font-bold text-white">
+                  ~{r.roof[0]}–{r.roof[1]} m²
+                </span>
+              </p>
+            </div>
+
+            {/* 1 block = 1 kW */}
+            <div className="relative mt-6 grid grid-cols-[repeat(auto-fill,minmax(18px,1fr))] gap-1.5" aria-hidden="true">
+              {Array.from({ length: blocks }).map((_, i) => (
+                <span
+                  key={i}
+                  className={`aspect-[1/1.5] rounded-[3px] transition-all duration-500 ${i < r.kw ? 'bg-[linear-gradient(135deg,#3b82f6,#1e3a8a)] ring-1 ring-sun-400' : 'bg-white/10'}`}
+                  style={{ transitionDelay: `${i * 12}ms` }}
+                />
+              ))}
+            </div>
+            <p className="mt-2 text-xs text-white/50">Each block = 1 kW of panels</p>
+
+            <dl className="relative mt-8 divide-y divide-white/10 border-y border-white/10">
+              <Row label="System cost (est.)" value={r.systemCost} />
+              <Row label="PM Surya Ghar subsidy" value={r.subsidy} prefix="− " accent muted={type !== 'residential'} />
+              <Row label="Your investment" value={r.netCost} big />
+              <Row label="Monthly savings" value={r.monthlySavings} />
+              <Row label="Yearly savings" value={r.yearlySavings} />
+              <div className="flex items-baseline justify-between py-3.5">
+                <dt className="text-white/70">Payback period</dt>
+                <dd className="text-xl font-bold">
+                  <AnimatedNumber value={r.paybackYears} format={oneDecimal} /> years
+                </dd>
+              </div>
+            </dl>
+
+            <a
+              href={whatsappLink(share)}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="relative mt-8 flex items-center justify-between rounded-full bg-sun-400 px-7 py-4 font-bold text-solar-950 transition-colors duration-300 hover:bg-sun-300"
+            >
+              Send this estimate for an exact quote
+              <WhatsAppIcon className="size-5" />
+            </a>
+          </div>
+        </div>
+      </div>
+    </section>
+  )
+}
+
+function Row({ label, value, prefix = '', accent, big, muted }) {
+  return (
+    <div className="flex items-baseline justify-between py-3.5">
+      <dt className={`text-white/70 ${muted ? 'line-through decoration-white/30' : ''}`}>{label}</dt>
+      <dd className={`font-bold ${big ? 'text-2xl text-white' : 'text-xl'} ${accent && !muted ? 'text-leaf-500' : ''} ${muted ? 'text-white/35' : ''}`}>
+        {muted ? (
+          'Homes only'
+        ) : (
+          <>
+            {prefix}
+            <AnimatedNumber value={value} format={inr} />
+          </>
+        )}
+      </dd>
+    </div>
+  )
+}

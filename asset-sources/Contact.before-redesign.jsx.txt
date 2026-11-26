@@ -1,0 +1,191 @@
+import { useState } from 'react'
+import SplitText from '../components/ui/SplitText'
+import { ArrowIcon, PhoneIcon, WhatsAppIcon } from '../components/ui/Button'
+import { company, serviceAreas, systemSizes } from '../data/site'
+import { whatsappLink } from '../lib/contact'
+import Decor from '../components/ui/Shapes'
+
+const empty = { name: '', phone: '', email: '', city: '', size: '', message: '' }
+
+/**
+ * The enquiry form has no backend yet: on submit it opens WhatsApp with the
+ * details pre-filled (the channel the business already answers fastest),
+ * with email as a fallback. Swap `send` for an API call when one exists.
+ */
+export default function Contact() {
+  const [f, setF] = useState(empty)
+  const [errors, setErrors] = useState({})
+  const [sent, setSent] = useState(false)
+
+  const set = (k) => (e) => setF({ ...f, [k]: e.target.value })
+
+  const validate = () => {
+    const e = {}
+    if (!f.name.trim()) e.name = 'Please enter your name'
+    if (!/^[+\d][\d\s-]{9,}$/.test(f.phone.trim())) e.phone = 'Please enter a valid phone number'
+    if (f.email && !/^\S+@\S+\.\S+$/.test(f.email)) e.email = 'Please check the email address'
+    if (!f.city) e.city = 'Please choose your city'
+    setErrors(e)
+    return !Object.keys(e).length
+  }
+
+  const message = () =>
+    [
+      'Hi, I would like a free solar quote.',
+      `Name: ${f.name}`,
+      `Phone: ${f.phone}`,
+      f.email && `Email: ${f.email}`,
+      `City: ${f.city}`,
+      f.size && `System size: ${f.size}`,
+      f.message && `Notes: ${f.message}`,
+    ]
+      .filter(Boolean)
+      .join('\n')
+
+  const send = (e) => {
+    e.preventDefault()
+    if (!validate()) return
+    window.open(whatsappLink(message()), '_blank', 'noopener,noreferrer')
+    setSent(true)
+  }
+
+  const mailto = `mailto:${company.email}?subject=${encodeURIComponent('Solar quote request')}&body=${encodeURIComponent(message())}`
+
+  return (
+    <section id="contact" className="on-dark relative overflow-hidden bg-gradient-to-br from-solar-800 via-solar-900 to-solar-950 py-[clamp(4.5rem,10vw,8rem)] text-white" aria-label="Contact and enquiry">
+      <Decor set="contact" />
+      <div className="pointer-events-none absolute -top-40 -left-40 size-[40rem] rounded-full bg-[radial-gradient(circle,rgba(250,204,21,0.22),transparent_60%)]" />
+      <div className="container-x relative grid gap-14 lg:grid-cols-12">
+        <div className="lg:col-span-5">
+          <p className="eyebrow mb-5" data-reveal>
+            Free consultation
+          </p>
+          <SplitText text="Let’s put your roof to work." className="h2" accent={[4, 5]} />
+          <p className="lead mt-6 max-w-md" data-reveal>
+            Tell us a little about your property. Our solar experts will get back with a free site survey and a customised quote.
+          </p>
+
+          <div className="mt-10 space-y-8" data-reveal>
+            <div className="flex flex-wrap gap-3">
+              <a
+                href={whatsappLink()}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-2.5 rounded-full bg-leaf-600 px-6 py-3.5 font-bold text-white transition-transform duration-300 hover:-translate-y-0.5"
+              >
+                <WhatsAppIcon /> WhatsApp
+              </a>
+              {company.phones.map((p) => (
+                <a
+                  key={p.href}
+                  href={p.href}
+                  className="inline-flex items-center gap-2.5 rounded-full bg-white/10 px-6 py-3.5 font-bold ring-1 ring-white/20 transition-colors hover:bg-white hover:text-solar-950"
+                >
+                  <PhoneIcon className="size-4" /> {p.label}
+                </a>
+              ))}
+            </div>
+            <dl className="grid gap-6 rounded-3xl bg-white/[0.06] p-6 ring-1 ring-white/10 sm:grid-cols-2">
+              <div>
+                <dt className="mb-2 text-xs font-bold tracking-wide text-sun-400 uppercase">Visit</dt>
+                <dd className="text-white/85">
+                  {company.address.map((l) => (
+                    <span key={l} className="block">
+                      {l}
+                    </span>
+                  ))}
+                  <a href={company.mapUrl} target="_blank" rel="noopener noreferrer" className="group mt-3 inline-flex items-center gap-2 text-sm font-semibold text-sun-400">
+                    Get directions <ArrowIcon className="size-4 transition-transform group-hover:translate-x-1" />
+                  </a>
+                </dd>
+              </div>
+              <div>
+                <dt className="mb-2 text-xs font-bold tracking-wide text-sun-400 uppercase">Hours</dt>
+                <dd className="space-y-1 text-white/85">
+                  {company.hours.map((h) => (
+                    <span key={h.days} className="flex justify-between gap-4">
+                      <span>{h.days}</span>
+                      <span className="text-white/60">{h.time}</span>
+                    </span>
+                  ))}
+                </dd>
+                <dt className="mt-5 mb-2 text-xs font-bold tracking-wide text-sun-400 uppercase">Email</dt>
+                <dd>
+                  <a href={`mailto:${company.email}`} className="text-white/85 hover:text-white">
+                    {company.email}
+                  </a>
+                </dd>
+              </div>
+            </dl>
+          </div>
+        </div>
+
+        <form onSubmit={send} noValidate className="rounded-[2rem] bg-white p-[clamp(1.5rem,4vw,3rem)] text-ink shadow-2xl shadow-black/30 lg:col-span-6 lg:col-start-7" data-reveal>
+          <div className="flex items-center justify-between gap-4">
+            <h3 className="text-2xl font-extrabold tracking-tight text-solar-950">Get your free solar quote</h3>
+            <span className="hidden rounded-full bg-sun-100 px-3 py-1 text-xs font-bold text-sun-600 sm:block">Free site survey</span>
+          </div>
+          <div className="mt-7 grid gap-x-5 gap-y-5 sm:grid-cols-2">
+            <Field label="Full name *" error={errors.name}>
+              <input className="field" value={f.name} onChange={set('name')} autoComplete="name" placeholder="Your name" />
+            </Field>
+            <Field label="Phone *" error={errors.phone}>
+              <input className="field" value={f.phone} onChange={set('phone')} type="tel" autoComplete="tel" placeholder="+91" />
+            </Field>
+            <Field label="Email" error={errors.email}>
+              <input className="field" value={f.email} onChange={set('email')} type="email" autoComplete="email" placeholder="you@example.com" />
+            </Field>
+            <Field label="City *" error={errors.city}>
+              <select className="field" value={f.city} onChange={set('city')}>
+                <option value="">Select your city</option>
+                {serviceAreas.map((c) => (
+                  <option key={c}>{c}</option>
+                ))}
+              </select>
+            </Field>
+            <Field label="Preferred system size" className="sm:col-span-2">
+              <select className="field" value={f.size} onChange={set('size')}>
+                <option value="">Select system size</option>
+                {systemSizes.map((s) => (
+                  <option key={s}>{s}</option>
+                ))}
+              </select>
+            </Field>
+            <Field label="Anything else?" className="sm:col-span-2">
+              <textarea className="field min-h-24 resize-none" value={f.message} onChange={set('message')} placeholder="Roof type, monthly bill, timeline…" />
+            </Field>
+          </div>
+          <button
+            type="submit"
+            className="group mt-8 flex w-full items-center justify-between rounded-full bg-sun-400 px-7 py-4 font-bold text-solar-950 shadow-[0_10px_30px_-10px_rgba(234,179,8,0.7)] transition-colors duration-300 hover:bg-sun-500"
+          >
+            Send enquiry via WhatsApp
+            <ArrowIcon className="size-5 transition-transform duration-300 group-hover:translate-x-1" />
+          </button>
+          <p className="mt-4 text-center text-sm text-muted" aria-live="polite">
+            {sent ? (
+              <>
+                WhatsApp didn’t open?{' '}
+                <a href={mailto} className="font-semibold text-solar-700 underline underline-offset-4">
+                  Send by email instead
+                </a>
+              </>
+            ) : (
+              'Your details are only used to contact you about your enquiry.'
+            )}
+          </p>
+        </form>
+      </div>
+    </section>
+  )
+}
+
+function Field({ label, error, children, className = '' }) {
+  return (
+    <label className={`block ${className}`}>
+      <span className="text-sm font-semibold text-slate-700">{label}</span>
+      {children}
+      {error && <span className="mt-1.5 block text-sm font-medium text-alert">{error}</span>}
+    </label>
+  )
+}

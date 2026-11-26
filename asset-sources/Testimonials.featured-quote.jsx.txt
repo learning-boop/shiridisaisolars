@@ -1,0 +1,221 @@
+import { useEffect, useRef, useState } from 'react'
+import { gsap } from 'gsap'
+import SectionHeader from '../components/ui/SectionHeader'
+import { WhatsAppIcon } from '../components/ui/Button'
+import { testimonials, company, projects, stats } from '../data/site'
+import { whatsappLink } from '../lib/contact'
+import { scrollToHash } from '../hooks/useSmoothScroll'
+import Decor from '../components/ui/Shapes'
+
+/*
+ * Customer stories: a featured quote with a highlight taken from the quote itself
+ * and a link to the matching installation in `projects`, plus a selector list and
+ * a call to action. No star ratings or review counts are shown because none are
+ * stated on the site. The version before this redesign is saved in
+ * asset-sources/Testimonials.before-redesign.jsx.txt.
+ */
+const initials = (name) =>
+  name
+    .split(' ')
+    .map((w) => w[0])
+    .slice(0, 2)
+    .join('')
+
+/** The installation in the same area as the customer, if there is one. */
+const projectFor = (t) => projects.find((p) => t.role.includes(p.place.split(',')[0]))
+
+export default function Testimonials({ reduced }) {
+  const [i, setI] = useState(0)
+  const quote = useRef(null)
+  const n = testimonials.length
+  const t = testimonials[i]
+  const proj = t ? projectFor(t) : null
+
+  useEffect(() => {
+    if (reduced || !quote.current) return
+    gsap.fromTo(quote.current, { autoAlpha: 0, y: 20 }, { autoAlpha: 1, y: 0, duration: 0.8, ease: 'expo.out' })
+  }, [i, reduced])
+
+  if (!n) return null
+  const go = (d) => setI((v) => (v + d + n) % n)
+
+  return (
+    <section id="testimonials" className="relative overflow-clip bg-gradient-to-b from-solar-50 to-white py-[clamp(4.5rem,10vw,8rem)]" aria-label="Customer testimonials">
+      <Decor set="testimonials" />
+      <div className="relative container-x">
+        <div className="flex flex-wrap items-end justify-between gap-8">
+          <SectionHeader
+            eyebrow="What our customers say"
+            title="Real homeowners. Real savings."
+            accent={[2, 3]}
+            lead="Families across Vijayawada who switched to rooftop solar with us, in their own words."
+          />
+          <a
+            href={company.mapUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex items-center gap-2 rounded-full bg-white px-5 py-3 text-sm font-bold text-solar-900 shadow-[0_10px_30px_-18px_rgba(15,23,42,0.4)] ring-1 ring-line transition-colors hover:ring-solar-600"
+            data-reveal
+          >
+            <PinIcon className="size-4 text-alert" />
+            Find us on Google Maps
+          </a>
+        </div>
+
+        <div className="mt-12 grid gap-6 lg:grid-cols-12">
+          {/* featured quote */}
+          <div className="relative lg:col-span-8" data-reveal>
+            <div className="relative h-full overflow-hidden rounded-[2rem] bg-white p-[clamp(1.75rem,4.5vw,3.5rem)] shadow-[0_30px_70px_-34px_rgba(11,31,77,0.4)] ring-1 ring-line">
+              <div className="pointer-events-none absolute -top-20 -right-20 size-72 rounded-full bg-[radial-gradient(circle,rgba(250,204,21,0.3),transparent_65%)]" />
+              <div className="pointer-events-none absolute -bottom-24 -left-16 size-64 rounded-full bg-[radial-gradient(circle,rgba(59,130,246,0.12),transparent_65%)]" />
+
+              <div className="relative flex items-start justify-between gap-4">
+                <span className="grid size-16 place-items-center rounded-2xl bg-gradient-to-br from-sun-300 to-amber text-solar-950 shadow-[0_14px_30px_-12px_rgba(250,204,21,0.8)]">
+                  <svg viewBox="0 0 64 48" className="h-6 w-8" fill="currentColor" aria-hidden="true">
+                    <path d="M0 48V28C0 12 8 3 24 0l3 6C17 9 13 15 13 22h11v26zm37 0V28c0-16 8-25 24-28l3 6c-10 3-14 9-14 16h11v26z" />
+                  </svg>
+                </span>
+                {n > 1 && (
+                  <div className="flex gap-2">
+                    <Arrow dir="left" onClick={() => go(-1)} />
+                    <Arrow dir="right" onClick={() => go(1)} />
+                  </div>
+                )}
+              </div>
+
+              <figure ref={quote} className="relative mt-8" aria-live="polite">
+                {t.highlight && (
+                  <p className="mb-5 inline-flex flex-wrap items-baseline gap-x-2 rounded-full bg-leaf-50 px-4 py-1.5 text-sm text-leaf-700 ring-1 ring-leaf-600/20">
+                    <span className="font-extrabold">{t.highlight[0]}</span>
+                    <span className="text-leaf-700/80">{t.highlight[1]}</span>
+                  </p>
+                )}
+                <blockquote>
+                  <p className="max-w-3xl text-[clamp(1.45rem,2.9vw,2.4rem)] leading-[1.25] font-bold tracking-tight text-solar-950">“{t.quote}”</p>
+                </blockquote>
+                <figcaption className="mt-8 flex flex-wrap items-center justify-between gap-5 border-t border-line pt-6">
+                  <span className="flex items-center gap-4">
+                    <Avatar name={t.name} large />
+                    <span>
+                      <span className="block text-lg font-extrabold text-solar-950">{t.name}</span>
+                      <span className="flex items-center gap-1.5 text-sm text-muted">
+                        <PinIcon className="size-3.5 text-sun-500" />
+                        {t.role}
+                      </span>
+                    </span>
+                  </span>
+                  {proj && (
+                    <a
+                      href="#projects"
+                      className="inline-flex items-center gap-2 rounded-2xl bg-paper px-4 py-2.5 text-sm ring-1 ring-line transition-colors hover:ring-sun-400"
+                      onClick={(e) => {
+                        e.preventDefault()
+                        scrollToHash('#projects')
+                      }}
+                    >
+                      <span className="grid size-8 place-items-center rounded-xl bg-sun-400 text-xs font-extrabold text-solar-950">{proj.size.replace(' ', '')}</span>
+                      <span className="text-left leading-tight">
+                        <span className="block font-bold text-solar-950">Their installation</span>
+                        <span className="text-xs text-muted">{proj.facts.find(([k]) => k.includes('subsidy'))?.[1]} subsidy received</span>
+                      </span>
+                    </a>
+                  )}
+                </figcaption>
+              </figure>
+
+              {n > 1 && (
+                <div className="relative mt-6 flex gap-1.5" aria-hidden="true">
+                  {testimonials.map((x, k) => (
+                    <span key={x.name} className={`h-1.5 rounded-full transition-all duration-500 ${k === i ? 'w-10 bg-sun-400' : 'w-4 bg-line'}`} />
+                  ))}
+                </div>
+              )}
+            </div>
+          </div>
+
+          {/* selector + call to action */}
+          <div className="flex flex-col gap-4 lg:col-span-4">
+            <div className="space-y-3 max-lg:hidden" role="tablist" aria-label="Choose a customer story">
+              {testimonials.map((x, k) => {
+                const on = k === i
+                return (
+                  <button
+                    key={x.name}
+                    type="button"
+                    role="tab"
+                    aria-selected={on}
+                    onClick={() => setI(k)}
+                    data-reveal
+                    data-reveal-delay={0.06 * (k + 1)}
+                    className={`flex w-full items-start gap-4 rounded-[1.4rem] p-5 text-left ring-1 transition-all duration-300 ${
+                      on ? 'bg-white shadow-[0_18px_40px_-22px_rgba(11,31,77,0.4)] ring-sun-400' : 'bg-white/60 ring-line hover:bg-white'
+                    }`}
+                  >
+                    <Avatar name={x.name} />
+                    <span className="min-w-0">
+                      <span className="flex items-center gap-2">
+                        <span className="font-extrabold text-solar-950">{x.name}</span>
+                        {on && <span className="size-1.5 rounded-full bg-sun-500" />}
+                      </span>
+                      <span className="block text-xs text-muted">{x.role}</span>
+                      <span className="mt-2 line-clamp-2 block text-sm text-slate-600">“{x.quote}”</span>
+                    </span>
+                  </button>
+                )
+              })}
+            </div>
+
+            <div className="on-dark relative mt-auto overflow-hidden rounded-[1.6rem] bg-gradient-to-br from-solar-800 to-solar-950 p-6 text-white" data-reveal data-reveal-delay="0.2">
+              <div className="pointer-events-none absolute -top-14 -right-14 size-44 rounded-full bg-[radial-gradient(circle,rgba(250,204,21,0.35),transparent_65%)]" />
+              <p className="relative text-[2rem] leading-none font-extrabold tracking-tight text-gradient-sun">
+                {stats[0].value}
+                {stats[0].suffix}
+              </p>
+              <p className="relative mt-1 text-sm text-white/70">installations across {company.regions}</p>
+              <a
+                href={whatsappLink('Hi, I read your customer stories and would like a quote for my home.')}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="relative mt-5 inline-flex items-center gap-2 rounded-full bg-sun-400 px-5 py-3 text-sm font-bold text-solar-950 transition-colors hover:bg-sun-300"
+              >
+                <WhatsAppIcon className="size-4" />
+                Be our next happy customer
+              </a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  )
+}
+
+function Avatar({ name, large }) {
+  return (
+    <span className={`relative grid shrink-0 place-items-center rounded-full bg-gradient-to-br from-sun-300 via-amber to-solar-600 p-[3px] ${large ? 'size-14' : 'size-12'}`}>
+      <span className={`grid size-full place-items-center rounded-full bg-solar-900 font-extrabold text-white ${large ? 'text-lg' : 'text-base'}`}>{initials(name)}</span>
+    </span>
+  )
+}
+
+function Arrow({ dir, onClick }) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      aria-label={dir === 'left' ? 'Previous story' : 'Next story'}
+      className="grid size-11 place-items-center rounded-full bg-paper text-solar-900 ring-1 ring-line transition-colors hover:bg-sun-400 hover:ring-sun-400"
+    >
+      <svg viewBox="0 0 24 24" className="size-5" fill="none" stroke="currentColor" strokeWidth="2.4" aria-hidden="true">
+        <path d={dir === 'left' ? 'M15 5l-7 7 7 7' : 'M9 5l7 7-7 7'} strokeLinecap="round" strokeLinejoin="round" />
+      </svg>
+    </button>
+  )
+}
+
+function PinIcon({ className }) {
+  return (
+    <svg viewBox="0 0 24 24" className={`shrink-0 ${className}`} fill="currentColor" aria-hidden="true">
+      <path d="M12 2a7 7 0 0 0-7 7c0 5.2 7 13 7 13s7-7.8 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5z" />
+    </svg>
+  )
+}
